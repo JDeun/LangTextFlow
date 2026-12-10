@@ -12,9 +12,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ("x86_64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-apple-darwin")
 # These remain findings in the complete lock. Linux desktop is NOT qualified.
+# Entries here qualify ONLY informational "unmaintained"/"unsound" warnings for
+# packages that are absent from every supported Windows/macOS target graph.
+# They never suppress vulnerabilities: qualify() still fails on any finding
+# in report["vulnerabilities"]. chrono 0.4.45 is Linux-desktop-only
+# (pulled in by serde_with; absent from all three TARGETS graphs), and its
+# RUSTSEC-2026-0543 unmaintained warning predates the 2026-12-10 lock bump
+# (the 2026-12-05 CI failed at the same warning).
 LINUX_WARNINGS = {
     ("RUSTSEC-2024-0429", "glib", "0.18.5", "unsound"),
     ("RUSTSEC-2024-0370", "proc-macro-error", "1.0.4", "unmaintained"),
+    ("RUSTSEC-2026-0543", "chrono", "0.4.45", "unmaintained"),
 }
 MANIFESTS = {"core": "crates/Cargo.toml", "desktop": "apps/desktop/src-tauri/Cargo.toml"}
 AUDIT_CONFIG = "[yanked]\nenabled = true\nupdate_index = true\n[output]\nquiet = false\n"
